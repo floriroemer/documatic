@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} — {{ project_name }} Documentation{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+    <a href="../index.html">Home</a>
+    <span class="sep">›</span>
+    <a href="index.html">Modules</a>
+    <span class="sep">›</span>
+    <span>{{ module.name }}</span>
+</div>
+
+<h1>
+    <span class="badge-inline badge-module">module</span>
+    {{ module.name }}
+</h1>
+
+{% if module.file %}
+<p style="font-family: monospace; font-size: 0.85rem; color: var(--color-text-muted);">{{ module.file }}</p>
+{% endif %}
+
+{% if module.docstring %}
+{% if module.docstring.summary %}
+<p style="font-size: 1.1rem; color: var(--color-text-secondary);">{{ module.docstring.summary }}</p>
+{% endif %}
+{% if module.docstring.description %}
+<div style="margin: 1rem 0;">
+    {% for paragraph in module.docstring.description.split('\n\n') %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if module.attributes %}
+<h2>Module Attributes</h2>
+<table class="param-table">
+    <thead>
+        <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+    {% for attr in module.attributes %}
+        <tr>
+            <td>{{ attr.name }}</td>
+            <td>{% if attr.annotation %}<code>{{ attr.annotation }}</code>{% else %}—{% endif %}</td>
+            <td>{% if attr.default %}<code>{{ attr.default }}</code>{% else %}—{% endif %}</td>
+            <td>{% if attr.docstring and attr.docstring.summary %}{{ attr.docstring.summary }}{% else %}—{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if module.classes %}
+<h2>Classes</h2>
+{% for cls in module.classes %}
+<a href="../classes/{{ cls.qualname }}.html" style="text-decoration: none; color: inherit;">
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="badge-inline badge-class">class</span>
+            <code style="font-weight: 600;">{{ cls.name }}</code>
+            {% if cls.bases %}<span style="color: var(--color-text-muted); font-size: 0.85rem;">({{ cls.bases|join(', ') }})</span>{% endif %}
+        </div>
+        {% if cls.docstring and cls.docstring.summary %}
+        <p style="margin-top: 0.35rem; margin-bottom: 0; font-size: 0.875rem;">{{ cls.docstring.summary }}</p>
+        {% endif %}
+        <div style="margin-top: 0.35rem; display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted);">
+            {% if cls.methods %}<span>{{ cls.methods|length }} methods</span>{% endif %}
+            {% if cls.attributes %}<span>{{ cls.attributes|length }} attributes</span>{% endif %}
+        </div>
+    </div>
+</a>
+{% endfor %}
+{% endif %}
+
+{% if module.functions %}
+<h2>Functions</h2>
+{% for func in module.functions %}
+<a href="../functions/{{ func.qualname }}.html" style="text-decoration: none; color: inherit;">
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            {% if func.is_async %}<span class="badge-inline badge-async">async</span>{% endif %}
+            <span class="badge-inline badge-function">function</span>
+            <code style="font-weight: 600;">{{ func.name }}</code>
+        </div>
+        <div class="signature" style="margin-top: 0.25rem; font-size: 0.85rem;">
+            {{ func.name }}({% for p in func.parameters %}{{ p.name }}{% if p.annotation %}: <span class="sig-type">{{ p.annotation }}</span>{% endif %}{% if p.default %} = <span class="sig-default">{{ p.default }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}){% if func.return_info and func.return_info.annotation %} → <span class="sig-type">{{ func.return_info.annotation }}</span>{% endif %}
+        </div>
+        {% if func.docstring and func.docstring.summary %}
+        <p style="margin-top: 0.25rem; margin-bottom: 0; font-size: 0.875rem;">{{ func.docstring.summary }}</p>
+        {% endif %}
+    </div>
+</a>
+{% endfor %}
+{% endif %}
+{% endblock %}

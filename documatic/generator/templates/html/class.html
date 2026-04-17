@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ cls.qualname }} — {{ project_name }} Documentation{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+    <a href="../index.html">Home</a>
+    <span class="sep">›</span>
+    <a href="../modules/{{ cls.qualname.split('.')[0] if '.' in cls.qualname else cls.qualname }}.html">{{ cls.qualname.split('.')[0] if '.' in cls.qualname else cls.qualname }}</a>
+    <span class="sep">›</span>
+    <span>{{ cls.name }}</span>
+</div>
+
+<h1>
+    <span class="badge-inline badge-class">class</span>
+    {{ cls.name }}
+</h1>
+
+{% if cls.bases %}
+<div style="margin-bottom: 0.75rem;">
+    <span style="color: var(--color-text-muted); font-size: 0.9rem;">Bases: </span>
+    {% for base in cls.bases %}<code>{{ base }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+</div>
+{% endif %}
+
+{% if cls.is_abstract %}
+<div style="margin-bottom: 0.75rem;"><span class="badge-inline badge-abstract">abstract</span></div>
+{% endif %}
+
+{% if cls.source %}
+<p style="font-family: monospace; font-size: 0.85rem; color: var(--color-text-muted);">{{ cls.source.file }}{% if cls.source.line_start %}:{{ cls.source.line_start }}{% endif %}</p>
+{% endif %}
+
+{% if cls.docstring %}
+{% if cls.docstring.summary %}
+<p style="font-size: 1.1rem; color: var(--color-text-secondary);">{{ cls.docstring.summary }}</p>
+{% endif %}
+{% if cls.docstring.description %}
+<div style="margin: 1rem 0;">
+    {% for paragraph in cls.docstring.description.split('\n\n') %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if cls.decorators %}
+<div style="margin-bottom: 0.75rem;">
+    {% for dec in cls.decorators %}
+    <span class="badge-inline" style="background: #f3e8ff; color: #7c3aed; margin-right: 0.25rem;">@{{ dec.name }}{% if dec.args %}({{ dec.args }}){% endif %}</span>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if cls.attributes %}
+<h2>Attributes</h2>
+<table class="param-table">
+    <thead>
+        <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+    {% for attr in cls.attributes %}
+        <tr>
+            <td>{{ attr.name }}</td>
+            <td>{% if attr.annotation %}<code>{{ attr.annotation }}</code>{% else %}—{% endif %}</td>
+            <td>{% if attr.default %}<code>{{ attr.default }}</code>{% else %}—{% endif %}</td>
+            <td>{% if attr.docstring and attr.docstring.summary %}{{ attr.docstring.summary }}{% else %}—{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if cls.methods %}
+<h2>Methods</h2>
+{% for method in cls.methods %}
+<div class="card" style="margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
+        {% for dec in method.decorators %}
+            {% if dec.kind == 'classmethod' %}<span class="badge-inline badge-classmethod">classmethod</span>{% endif %}
+            {% if dec.kind == 'staticmethod' %}<span class="badge-inline badge-staticmethod">staticmethod</span>{% endif %}
+            {% if dec.kind == 'property' %}<span class="badge-inline badge-property-badge">property</span>{% endif %}
+            {% if dec.kind == 'abstract' %}<span class="badge-inline badge-abstract">abstract</span>{% endif %}
+        {% endfor %}
+        {% if method.is_async %}<span class="badge-inline badge-async">async</span>{% endif %}
+        {% if method.visibility == 'private' %}<span class="badge-inline badge-private">private</span>{% endif %}
+        <code style="font-weight: 600; font-size: 1rem;">{{ method.name }}</code>
+    </div>
+    <div class="signature">
+        {{ method.name }}({% for p in method.parameters %}{{ p.name }}{% if p.annotation %}: <span class="sig-type">{{ p.annotation }}</span>{% endif %}{% if p.default %} = <span class="sig-default">{{ p.default }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}){% if method.return_info and method.return_info.annotation %} → <span class="sig-type">{{ method.return_info.annotation }}</span>{% endif %}
+    </div>
+    {% if method.docstring and method.docstring.summary %}
+    <p style="margin-top: 0.5rem; margin-bottom: 0;">{{ method.docstring.summary }}</p>
+    {% endif %}
+    {% if method.docstring and method.docstring.params %}
+    <table class="param-table" style="margin-top: 0.75rem;">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+        {% for p in method.parameters %}
+            <tr>
+                <td>{{ p.name }}</td>
+                <td>{% if p.annotation %}<code>{{ p.annotation }}</code>{% else %}—{% endif %}</td>
+                <td>{% if p.default %}<code>{{ p.default }}</code>{% else %}—{% endif %}</td>
+                <td>{% if p.description %}{{ p.description }}{% else %}—{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if method.docstring and method.docstring.returns %}
+    <p style="margin-top: 0.5rem; font-size: 0.875rem;"><strong>Returns:</strong> {% if method.return_info and method.return_info.annotation %}<code>{{ method.return_info.annotation }}</code>{% endif %} — {{ method.docstring.returns }}</p>
+    {% endif %}
+    {% if method.docstring and method.docstring.raises %}
+    <div style="margin-top: 0.5rem;">
+        <strong style="font-size: 0.875rem;">Raises:</strong>
+        <ul style="margin-top: 0.25rem; padding-left: 1.5rem; font-size: 0.875rem;">
+        {% for r in method.docstring.raises %}
+            <li><code>{{ r.exception }}</code> — {{ r.description }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if cls.nested_classes %}
+<h2>Nested Classes</h2>
+{% for nested in cls.nested_classes %}
+<a href="{{ nested.qualname }}.html" style="text-decoration: none; color: inherit;">
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="badge-inline badge-class">class</span>
+            <code style="font-weight: 600;">{{ nested.name }}</code>
+        </div>
+        {% if nested.docstring and nested.docstring.summary %}
+        <p style="margin-top: 0.35rem; margin-bottom: 0; font-size: 0.875rem;">{{ nested.docstring.summary }}</p>
+        {% endif %}
+    </div>
+</a>
+{% endfor %}
+{% endif %}
+{% endblock %}

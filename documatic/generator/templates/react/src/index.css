@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400 dark:bg-gray-600;
+  }
+}
+
+@layer components {
+  /* Prose-like content styling */
+  .prose-doc {
+    @apply leading-relaxed;
+  }
+
+  .prose-doc h1 {
+    @apply text-3xl font-bold tracking-tight mb-4;
+  }
+
+  .prose-doc h2 {
+    @apply text-2xl font-semibold tracking-tight mt-10 mb-4 pb-2 border-b border-gray-200 dark:border-gray-800;
+  }
+
+  .prose-doc h3 {
+    @apply text-lg font-semibold mt-8 mb-3;
+  }
+
+  .prose-doc p {
+    @apply mb-4 text-gray-700 dark:text-gray-300;
+  }
+
+  .prose-doc ul, .prose-doc ol {
+    @apply mb-4 pl-6;
+  }
+
+  .prose-doc ul {
+    @apply list-disc;
+  }
+
+  .prose-doc ol {
+    @apply list-decimal;
+  }
+
+  .prose-doc li {
+    @apply mb-1;
+  }
+
+  .prose-doc a {
+    @apply text-primary-600 dark:text-primary-400 underline decoration-primary-300 dark:decoration-primary-700 hover:decoration-primary-600 dark:hover:decoration-primary-400 transition-colors;
+  }
+
+  .prose-doc code {
+    @apply bg-gray-100 dark:bg-gray-800 text-primary-700 dark:text-primary-300 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+
+  .prose-doc pre code {
+    @apply bg-transparent text-inherit px-0 py-0;
+  }
+
+  /* Card component */
+  .card {
+    @apply bg-white dark:bg-surface-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-md hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-200;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+  }
+
+  .badge-blue {
+    @apply badge bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300;
+  }
+
+  .badge-green {
+    @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300;
+  }
+
+  .badge-amber {
+    @apply badge bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300;
+  }
+
+  .badge-gray {
+    @apply badge bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400;
+  }
+
+  /* Sidebar link */
+  .sidebar-link {
+    @apply block px-3 py-1.5 rounded-md text-sm transition-colors duration-150;
+  }
+
+  .sidebar-link:hover {
+    @apply bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100;
+  }
+
+  .sidebar-link.active {
+    @apply bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 font-medium;
+  }
+
+  /* Table */
+  .doc-table {
+    @apply w-full text-sm;
+  }
+
+  .doc-table th {
+    @apply text-left py-2 px-3 font-medium text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800;
+  }
+
+  .doc-table td {
+    @apply py-2 px-3 border-b border-gray-100 dark:border-gray-800/50;
+  }
+}

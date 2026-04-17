@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ project_name }} Documentation{% endblock %}
+{% block content %}
+<h1>Search Documentation</h1>
+<p style="color: var(--color-text-secondary);">Search across all modules, classes, and functions.</p>
+
+<div style="margin: 1.5rem 0;">
+    <input type="text" id="search-input" placeholder="Type to search..."
+           style="width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--color-border); border-radius: 8px; font-size: 1rem; background: var(--color-surface); color: var(--color-text); outline: none;"
+           autofocus>
+</div>
+
+<div id="search-results">
+    {% if results %}
+    {% for result in results %}
+    <div class="search-result">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="badge-inline badge-{{ result.kind }}">{{ result.kind }}</span>
+            <a href="{{ result.kind }}s/{{ result.name }}.html" style="font-family: monospace; font-weight: 600; color: var(--color-primary); text-decoration: none;">
+                {{ result.name }}
+            </a>
+        </div>
+        {% if result.summary %}
+        <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--color-text-secondary);">{{ result.summary }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color: var(--color-text-muted); text-align: center; padding: 2rem;">No search query provided. Type above to search.</p>
+    {% endif %}
+</div>
+
+<script>
+// Client-side search using the embedded search index
+const searchData = {{ search_data_json }};
+
+const searchInput = document.getElementById('search-input');
+const resultsDiv = document.getElementById('search-results');
+
+function performSearch(query) {
+    if (!query || query.trim().length === 0) {
+        resultsDiv.innerHTML = '<p style="color: var(--color-text-muted); text-align: center; padding: 2rem;">Type above to search.</p>';
+        return;
+    }
+
+    const q = query.toLowerCase().trim();
+    const terms = q.split(/\s+/);
+    const results = [];
+
+    for (const entry of searchData) {
+        const text = (entry.name + ' ' + (entry.keywords || '') + ' ' + (entry.summary || '')).toLowerCase();
+        let score = 0;
+        for (const term of terms) {
+            if (entry.name.toLowerCase() === term) {
+                score += 10;
+            } else if (entry.name.toLowerCase().includes(term)) {
+                score += 5;
+            } else if (text.includes(term)) {
+                score += 1;
+            }
+        }
+        if (score > 0) {
+            results.push({ ...entry, score });
+        }
+    }
+
+    results.sort((a, b) => b.score - a.score);
+
+    if (results.length === 0) {
+        resultsDiv.innerHTML = '<p style="color: var(--color-text-muted); text-align: center; padding: 2rem;">No results found for "' + query + '".</p>';
+        return;
+    }
+
+    let html = '';
+    for (const r of results.slice(0, 50)) {
+        const kind = r.kind;
+        const kindClass = kind === 'class' ? 'badge-class' : kind === 'module' ? 'badge-module' : 'badge-function';
+        html += '<div class="search-result">';
+        html += '<div style="display: flex; align-items: center; gap: 0.5rem;">';
+        html += '<span class="badge-inline ' + kindClass + '">' + kind + '</span>';
+        html += '<a href="' + kind + 's/' + encodeURIComponent(r.name) + '.html" style="font-family: monospace; font-weight: 600; color: var(--color-primary); text-decoration: none;">' + r.name + '</a>';
+        html += '</div>';
+        if (r.summary) {
+            html += '<p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--color-text-secondary);">' + r.summary + '</p>';
+        }
+        html += '</div>';
+    }
+
+    resultsDiv.innerHTML = html;
+}
+
+if (searchInput) {
+    // Check URL params for initial query
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQuery = urlParams.get('q');
+    if (initialQuery) {
+        searchInput.value = initialQuery;
+        performSearch(initialQuery);
+    }
+
+    searchInput.addEventListener('input', function() {
+        performSearch(this.value);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ func.qualname }} — {{ project_name }} Documentation{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+    <a href="../index.html">Home</a>
+    <span class="sep">›</span>
+    {% if func.parent_class %}
+    <a href="../classes/{{ func.parent_class }}.html">{{ func.parent_class }}</a>
+    <span class="sep">›</span>
+    {% else %}
+    <a href="../modules/{{ func.qualname.split('.')[0] }}.html">{{ func.qualname.split('.')[0] }}</a>
+    <span class="sep">›</span>
+    {% endif %}
+    <span>{{ func.name }}</span>
+</div>
+
+<h1>
+    {% if func.is_async %}<span class="badge-inline badge-async">async</span>{% endif %}
+    <span class="badge-inline badge-function">{{ 'method' if func.parent_class else 'function' }}</span>
+    {{ func.name }}
+</h1>
+
+{% if func.decorators %}
+<div style="margin-bottom: 0.75rem;">
+    {% for dec in func.decorators %}
+    <span class="badge-inline" style="background: #f3e8ff; color: #7c3aed; margin-right: 0.25rem;">@{{ dec.name }}{% if dec.args %}({{ dec.args }}){% endif %}</span>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="signature" style="font-size: 1.05rem; margin: 1rem 0; padding: 1rem; background: var(--color-code-bg); border-radius: 8px; border: 1px solid var(--color-border);">
+    {% for dec in func.decorators %}
+    <span class="sig-decorator">@{{ dec.name }}{% if dec.args %}({{ dec.args }}){% endif %}</span>
+    {% endfor %}
+    {% if func.is_async %}<span class="sig-decorator">async</span>{% endif %}
+    <span class="sig-name">{{ func.name }}</span><span class="sig-paren">(</span>{% for p in func.parameters %}<span class="sig-param">{{ p.name }}{% if p.annotation %}: <span class="sig-type">{{ p.annotation }}</span>{% endif %}{% if p.default %} = <span class="sig-default">{{ p.default }}</span>{% endif %}</span>{% if not loop.last %}<span class="sig-paren">, </span>{% endif %}{% endfor %}<span class="sig-paren">)</span>{% if func.return_info and func.return_info.annotation %} → <span class="sig-type">{{ func.return_info.annotation }}</span>{% endif %}
+</div>
+
+{% if func.source %}
+<p style="font-family: monospace; font-size: 0.85rem; color: var(--color-text-muted);">{{ func.source.file }}{% if func.source.line_start %}:{{ func.source.line_start }}{% endif %}</p>
+{% endif %}
+
+{% if func.docstring %}
+{% if func.docstring.summary %}
+<p style="font-size: 1.1rem; color: var(--color-text-secondary);">{{ func.docstring.summary }}</p>
+{% endif %}
+{% if func.docstring.description %}
+<div style="margin: 1rem 0;">
+    {% for paragraph in func.docstring.description.split('\n\n') %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if func.parameters %}
+<h2>Parameters</h2>
+<table class="param-table">
+    <thead>
+        <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+    {% for p in func.parameters %}
+        <tr>
+            <td>{{ p.name }}{% if p.kind == 'var_positional' %}*{% endif %}{% if p.kind == 'var_keyword' %}**{% endif %}</td>
+            <td>{% if p.annotation %}<code>{{ p.annotation }}</code>{% else %}—{% endif %}</td>
+            <td>{% if p.default %}<code>{{ p.default }}</code>{% else %}—{% endif %}</td>
+            <td>{% if p.description %}{{ p.description }}{% elif func.docstring and func.docstring.params and p.name in func.docstring.params %}{{ func.docstring.params[p.name] }}{% else %}—{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if func.return_info %}
+<h2>Returns</h2>
+<div class="card">
+    {% if func.return_info.annotation %}<code>{{ func.return_info.annotation }}</code>{% endif %}
+    {% if func.return_info.description %}<p style="margin-top: 0.25rem;">{{ func.return_info.description }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if func.docstring and func.docstring.raises %}
+<h2>Raises</h2>
+<ul style="padding-left: 1.5rem;">
+{% for r in func.docstring.raises %}
+    <li><code>{{ r.exception }}</code> — {{ r.description }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% if func.docstring and func.docstring.examples %}
+<h2>Examples</h2>
+{% for example in func.docstring.examples %}
+<div style="margin: 0.75rem 0;">
+    {% if example.title %}<p><strong>{{ example.title }}</strong></p>{% endif %}
+    <pre><code>{{ example.code }}</code></pre>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if func.docstring and func.docstring.see_also %}
+<h2>See Also</h2>
+<p>{{ func.docstring.see_also }}</p>
+{% endif %}
+{% endblock %}

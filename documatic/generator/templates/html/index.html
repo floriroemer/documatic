@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ project_name }} Documentation{% endblock %}
+{% block content %}
+<div>
+    <h1>{{ project_name }}</h1>
+    {% if version %}<p style="color: var(--color-text-muted); margin-bottom: 0.5rem;">Version {{ version }}</p>{% endif %}
+    {% if project_description %}<p>{{ project_description }}</p>{% endif %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ module_count }}</div>
+            <div class="stat-label">Modules</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ class_count }}</div>
+            <div class="stat-label">Classes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ function_count }}</div>
+            <div class="stat-label">Functions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ docstring_count }}</div>
+            <div class="stat-label">Documented</div>
+        </div>
+    </div>
+
+    {% if modules %}
+    <h2>Modules</h2>
+    {% for mod_name, mod in modules.items() %}
+    <a href="modules/{{ mod_name }}.html" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="badge-inline badge-module">module</span>
+                <code style="font-size: 0.95rem; font-weight: 600;">{{ mod_name }}</code>
+            </div>
+            {% if mod.docstring and mod.docstring.summary %}
+            <p style="margin-top: 0.35rem; margin-bottom: 0; font-size: 0.875rem;">{{ mod.docstring.summary }}</p>
+            {% endif %}
+            <div style="margin-top: 0.35rem; display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--color-text-muted);">
+                {% if mod.classes %}<span>{{ mod.classes|length }} classes</span>{% endif %}
+                {% if mod.functions %}<span>{{ mod.functions|length }} functions</span>{% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+    {% endif %}
+
+    {% if classes %}
+    <h2>Classes</h2>
+    {% for cls_name, cls in classes.items() %}
+    <a href="classes/{{ cls_name }}.html" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="badge-inline badge-class">class</span>
+                <code style="font-size: 0.95rem; font-weight: 600;">{{ cls_name }}</code>
+            </div>
+            {% if cls.docstring and cls.docstring.summary %}
+            <p style="margin-top: 0.35rem; margin-bottom: 0; font-size: 0.875rem;">{{ cls.docstring.summary }}</p>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}
